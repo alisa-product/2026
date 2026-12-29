@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<title>TP Hotels: головне за 2026 рік</title>
+<meta property="og:title" content="TP Hotels: головне за 2026 рік">
+<meta property="og:description" content="Wrapped 2026. Відкривається за посиланням і паролем.">
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:#0a0a0b;color:#f5f5f7;font:400 17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{box-sizing:border-box;width:100%;max-width:420px;padding:24px;text-align:center}
+h1{font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.2;margin:0 0 10px}
+p{margin:0;color:#98989f}
+main[hidden]{display:none}
+form{margin:28px 0 0;text-align:left}
+label{display:block;margin:0 0 8px;font-size:15px;color:#98989f}
+.f{position:relative}
+input{box-sizing:border-box;width:100%;height:54px;margin:0;padding:0 104px 0 18px;border:1px solid #6e6e73;border-radius:14px;background:#131315;color:#f5f5f7;font:inherit}
+input:focus{outline:2px solid #c7f33c;outline-offset:1px;border-color:transparent}
+.eye{position:absolute;right:6px;top:6px;height:42px;padding:0 12px;border:0;border-radius:10px;background:none;color:#98989f;font:inherit;font-size:15px;cursor:pointer}
+.eye:hover{color:#f5f5f7}
+.go{width:100%;height:54px;margin:12px 0 0;border:0;border-radius:14px;background:#c7f33c;color:#1d1d1f;font:inherit;font-weight:600;cursor:pointer}
+.go:disabled{opacity:.6;cursor:default}
+.eye:focus-visible,.go:focus-visible{outline:2px solid #f5f5f7;outline-offset:2px}
+#e{min-height:3em;margin:12px 0 0;font-size:15px;color:#ffb4a8}
+</style>
+</head>
+<body>
+<main id="wait" hidden><p>Відкриваємо Wrapped&nbsp;2026…</p></main>
+<main id="ask" hidden>
+<h1>TP&nbsp;Hotels Wrapped&nbsp;2026</h1><p>Введіть пароль, щоб відкрити сторінку.</p>
+<form id="form">
+<label for="pw">Пароль</label>
+<div class="f"><input id="pw" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required aria-describedby="e"><button class="eye" id="eye" type="button" aria-controls="pw">Показати</button></div>
+<button class="go" id="go">Відкрити</button>
+<p id="e" role="alert"></p>
+</form>
+</main>
+<main id="shut"><h1 id="t">Потрібне повне посилання</h1><p id="d">Wrapped&nbsp;2026 відкривається лише за посиланням із&nbsp;ключем. Попросіть його в&nbsp;того, хто ним ділився.</p></main>
+<script>
+(async () => {
+  const $ = id => document.getElementById(id), all = ['wait', 'ask', 'shut'];
+  const show = id => all.forEach(x => { $(x).hidden = x !== id; });
+  const shut = (t, d) => { show('shut'); if (t) { $('t').textContent = t; $('d').textContent = d; } };
+  addEventListener('hashchange', () => location.reload());
+  const key = (location.hash.match(/^#([A-Za-z0-9]{22})/) || [])[1];
+  if (!key) return shut();
+  const old = ['Не вдалося відкрити Wrapped\u00a02026', 'Оновіть браузер або відкрийте посилання на іншому пристрої.'];
+  if (!window.crypto || !crypto.subtle || !window.DecompressionStream) return shut(...old);
+
+  const V = '24fbb17589', SAVED = 'wrapped-' + V, enc = new TextEncoder();
+  const load = fetch('data.bin?v=' + V).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Uint8Array(b));
+  load.catch(() => {});
+  // Пробіли, дефіси й великі літери в паролі не важливі
+  const norm = s => s.normalize('NFKC').toLowerCase().split(/[\s\-–—_]+/).filter(Boolean).join('-');
+  const derive = async (pw, box) => new Uint8Array(await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', hash: 'SHA-256', salt: box.subarray(0, 16), iterations: 1000000 },
+    await crypto.subtle.importKey('raw', enc.encode(key + ':' + norm(pw)), 'PBKDF2', false, ['deriveBits']), 256));
+  const decrypt = async (raw, box) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: box.subarray(16, 28) },
+    await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']), box.subarray(28));
+  // До закриття вкладки сторінка не питає пароль удруге. Сам пароль не зберігається
+  const mem = {
+    get() { try { return Uint8Array.from(atob(sessionStorage.getItem(SAVED) || ''), c => c.charCodeAt(0)); } catch { return []; } },
+    set(raw) { try { sessionStorage.setItem(SAVED, btoa(String.fromCharCode(...raw))); } catch {} },
+    drop() { try { sessionStorage.removeItem(SAVED); } catch {} }
+  };
+
+  const open = async plain => {
+    try {
+      const buf = await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+      const n = new DataView(buf).getUint32(0);
+      const head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n)));
+      const uri = b => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(b); });
+      let html = head.html, at = 4 + n;
+      for (const a of head.files) {
+        html = html.split('@@' + a.name + '@@').join(await uri(new Blob([new Uint8Array(buf, at, a.size)], { type: a.type })));
+        at += a.size;
+      }
+      document.open(); document.write(html); document.close();
+    } catch { shut(...old); }
+  };
+  const lost = () => shut('Не вдалося завантажити Wrapped\u00a02026', 'Перевірте інтернет і оновіть сторінку.');
+
+  const saved = mem.get();
+  if (saved.length === 32) {
+    show('wait');
+    let box, plain; try { box = await load; } catch { return lost(); }
+    try { plain = await decrypt(saved, box); } catch { mem.drop(); }
+    if (plain) return open(plain);
+  }
+
+  show('ask');
+  const pw = $('pw'), go = $('go'), e = $('e');
+  pw.focus();
+  $('eye').onclick = () => { const on = pw.type === 'password'; pw.type = on ? 'text' : 'password'; $('eye').textContent = on ? 'Сховати' : 'Показати'; pw.focus(); };
+  pw.oninput = () => { e.textContent = ''; pw.removeAttribute('aria-invalid'); };
+  $('form').onsubmit = async ev => {
+    ev.preventDefault();
+    if (go.disabled) return;
+    go.disabled = true; go.textContent = 'Відкриваємо…'; e.textContent = '';
+    let box, raw, plain; try { box = await load; } catch { return lost(); }
+    try { raw = await derive(pw.value, box); plain = await decrypt(raw, box); } catch {
+      go.disabled = false; go.textContent = 'Відкрити';
+      e.textContent = 'Пароль не підійшов. Перевірте, чи немає помилки і чи посилання скопійоване повністю.';
+      pw.setAttribute('aria-invalid', 'true'); pw.select();
+      return;
+    }
+    mem.set(raw); pw.value = ''; pw.type = 'password';
+    open(plain);
+  };
+})();
+</script>
+<noscript><main><p>Для перегляду потрібен JavaScript.</p></main></noscript>
+</body>
+</html>
