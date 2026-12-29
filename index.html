@@ -53,7 +53,7 @@ input:focus{outline:2px solid #c7f33c;outline-offset:1px;border-color:transparen
   const old = ['Не вдалося відкрити Wrapped\u00a02026', 'Оновіть браузер або відкрийте посилання на іншому пристрої.'];
   if (!window.crypto || !crypto.subtle || !window.DecompressionStream) return shut(...old);
 
-  const V = '24fbb17589', SAVED = 'wrapped-' + V, enc = new TextEncoder();
+  const V = 'dad94ba9c0', SAVED = 'wrapped-' + V, enc = new TextEncoder();
   const load = fetch('data.bin?v=' + V).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Uint8Array(b));
   load.catch(() => {});
   // Пробіли, дефіси й великі літери в паролі не важливі
